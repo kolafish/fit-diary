@@ -21,3 +21,35 @@ python3 -m http.server 8000 --directory dist --bind 127.0.0.1
 ```
 
 浏览器使用本地存储保存训练记录。动作与媒体来源在 `dist/chair.js`、`dist/back.js` 和 `dist/knee.js` 中，双帧图和封面位于 `dist/assets/`。
+
+## 工程与回归
+
+项目职责、训练记录兼容性以及 PR 和真机交付流程见[工程规范](AGENTS.md)。以下命令从本仓库根目录运行。完整 Xcode 安装在其他位置时，请相应调整开发工具路径。
+
+```sh
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+xcrun simctl list devices available
+xcodebuild test -project ios/FitDiary.xcodeproj -scheme FitDiary \
+  -destination "platform=iOS Simulator,id=$FIT_SIMULATOR_ID" \
+  -parallel-testing-enabled NO
+```
+
+将 `FIT_SIMULATOR_ID` 设为本机所选模拟器标识。测试从实际窗口加载首页，读取四个训练入口，用合成日期保存两组训练，再重建界面并从本地记录读取训练结果。
+
+已配对 iPhone 的真机回归使用同一 scheme。将 `FIT_DEVICE_ID` 和 `FIT_SIGNING_TEAM` 设为自己的设备和签名团队。
+
+```sh
+xcrun devicectl list devices
+xcodebuild test -project ios/FitDiary.xcodeproj -scheme FitDiary \
+  -destination "id=$FIT_DEVICE_ID" DEVELOPMENT_TEAM="$FIT_SIGNING_TEAM" \
+  -allowProvisioningUpdates -parallel-testing-enabled NO
+```
+
+交付前用 Xcode Run 原位安装正式交付的构建，在手机上退出后重新打开。核对首页和当次改动的操作，并用以下命令核对版本和崩溃报告。
+
+```sh
+xcrun devicectl device info apps --device "$FIT_DEVICE_ID" \
+  --filter "bundleIdentifier == 'dev.kolafish.fitdiary'"
+xcrun devicectl device info files --device "$FIT_DEVICE_ID" \
+  --domain-type systemCrashLogs | rg FitDiary
+```
