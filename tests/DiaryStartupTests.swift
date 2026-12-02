@@ -47,6 +47,37 @@ final class DiaryStartupTests: XCTestCase {
         try await waitFor("Array.from(document.querySelectorAll('.plan img')).every(i => i.naturalWidth > 0)", in: web)
     }
 
+    func testVideoPlansLoadOfflineDemonstrations() async throws {
+        let web = try diary()
+        let plans = [
+            ("upper", ["standing-shoulder-rotation", "standing-goalpost", "standing-lateral-raise",
+                       "standing-overhead-extension", "dumbbell-thruster"]),
+            ("core", ["seated-double-knee-lift", "seated-knee-press", "seated-cross-crunch", "seated-open-tuck"])
+        ]
+        try await waitFor("!!document.querySelector('.plan')", in: web)
+        for (category, ids) in plans {
+            _ = try await web.evaluateJavaScript("location.hash = '#/category/\(category)/2000-01-03'; true")
+            try await waitFor("!!document.querySelector('.move-row[href*=\(ids[0])]')", in: web)
+            let displayed = try await web.evaluateJavaScript("Array.from(document.querySelectorAll('.move-row'), a => a.hash.split('/')[2])")
+            XCTAssertEqual(displayed as? [String], ids)
+            for id in ids {
+                _ = try await web.evaluateJavaScript("document.querySelector('.move-row[href*=\(id)]').click(); true")
+                try await waitFor("!!document.querySelector('.demo')?.naturalWidth", in: web)
+                let unit = ["seated-knee-press", "seated-cross-crunch"].contains(id) ? "次/侧" : "次"
+                try await waitFor("document.querySelector('.set-row > span').textContent === '\(unit)'", in: web)
+                try await waitFor("document.documentElement.scrollWidth <= innerWidth", in: web)
+                _ = try await web.evaluateJavaScript("document.querySelector('[data-media=video]').click(); true")
+                try await waitFor("document.querySelector('video')?.duration > 0", in: web)
+                _ = try await web.evaluateJavaScript("var player = document.querySelector('video'); player.muted = true; player.play().catch(() => {}); true")
+                try await waitFor("document.querySelector('video').currentTime > 0", in: web)
+                _ = try await web.evaluateJavaScript("document.querySelector('.back').click(); true")
+                try await waitFor("!!document.querySelector('.move-row')", in: web)
+            }
+        }
+        _ = try await web.evaluateJavaScript("location.hash = '#/home'; true")
+        try await waitFor("document.querySelectorAll('.plan').length === 4", in: web)
+    }
+
     func testSaveAndReopenTrainingDay() async throws {
         let web = try diary()
         try await waitFor("document.querySelectorAll('.plan').length === 4", in: web)
@@ -66,7 +97,7 @@ final class DiaryStartupTests: XCTestCase {
         _ = try await web.evaluateJavaScript("document.querySelector('.move-row[href*=back-brace]').click(); true")
         try await waitFor("!!document.querySelector('[data-add]') && document.querySelector('.demo').naturalWidth > 0", in: web)
         _ = try await web.evaluateJavaScript("document.querySelector('[data-add]').click(); document.querySelector('[data-save]').click(); true")
-        try await waitFor("!!document.querySelector('.log-row') && document.querySelector('.log-row').innerText.includes('5 / 5')", in: web)
+        try await waitFor("document.querySelector('.log-row[href*=back-brace] p')?.textContent === '5 / 5 次'", in: web)
         XCTAssertEqual((storage.dictionary(forKey: domain)?[key] as? String), "[5,5]")
         // Recreate the normal scene root to exercise the load from native storage.
         let window = try XCTUnwrap(web.window)
@@ -74,8 +105,10 @@ final class DiaryStartupTests: XCTestCase {
         window.makeKeyAndVisible()
         let reopened = try diary()
         try await waitFor("document.querySelectorAll('.plan').length === 4", in: reopened)
+        let restored = try await reopened.evaluateJavaScript("window.lianji.read('\(key)')")
+        XCTAssertEqual(restored as? String, "[5,5]")
         _ = try await reopened.evaluateJavaScript("location.hash = '#/stats/\(day)'; true")
-        try await waitFor("!!document.querySelector('.log-row') && document.querySelector('.log-row').innerText.includes('5 / 5')", in: reopened)
+        try await waitFor("document.querySelector('.log-row[href*=back-brace] p')?.textContent === '5 / 5 次'", in: reopened)
         _ = try await reopened.evaluateJavaScript("location.hash = '#/home'; true")
         try await waitFor("document.querySelectorAll('.plan').length === 4", in: reopened)
     }
