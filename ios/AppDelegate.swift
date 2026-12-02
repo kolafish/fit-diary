@@ -84,9 +84,17 @@ final class DiaryController: UIViewController, WKNavigationDelegate, WKUIDelegat
         replyHandler(true, nil)
     }
 
+    static func allowsEntry(_ url: URL, entryPoint: URL) -> Bool {
+        // iOS can return /var and /private/var spellings for the same bundle.
+        guard url.isFileURL else { return false }
+        return url.resolvingSymlinksInPath().standardizedFileURL.path ==
+            entryPoint.resolvingSymlinksInPath().standardizedFileURL.path
+    }
+
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }
-        if url.isFileURL && url.standardizedFileURL.path.hasPrefix(siteFolder.path + "/") {
+        let entryPoint = siteFolder.appendingPathComponent("index.html")
+        if Self.allowsEntry(url, entryPoint: entryPoint) {
             decisionHandler(.allow)
         } else {
             if url.scheme == "https", action.targetFrame == nil || action.targetFrame?.isMainFrame == true {

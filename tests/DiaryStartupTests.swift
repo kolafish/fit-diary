@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import XCTest
+@testable import FitDiary
 
 @MainActor
 final class DiaryStartupTests: XCTestCase {
@@ -18,6 +19,24 @@ final class DiaryStartupTests: XCTestCase {
         }
         XCTFail("Timed out waiting for \(expression)")
         throw NSError(domain: "DiaryStartupTests", code: 1)
+    }
+
+    func testEntryAcceptsBundleAliasesAndRejectsOtherPages() throws {
+        let files = FileManager.default
+        let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try files.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: directory) }
+        let folder = directory.appendingPathComponent("dist")
+        try files.createDirectory(at: folder, withIntermediateDirectories: false)
+        let entry = folder.appendingPathComponent("index.html")
+        try Data().write(to: entry)
+        let alias = directory.appendingPathComponent("alias")
+        try files.createSymbolicLink(at: alias, withDestinationURL: folder)
+        let aliasedEntry = alias.appendingPathComponent("index.html")
+        XCTAssertTrue(DiaryController.allowsEntry(aliasedEntry, entryPoint: entry))
+        XCTAssertTrue(DiaryController.allowsEntry(entry, entryPoint: aliasedEntry))
+        XCTAssertFalse(DiaryController.allowsEntry(directory.appendingPathComponent("index.html"), entryPoint: entry))
+        XCTAssertFalse(DiaryController.allowsEntry(URL(string: "https://example.com/index.html")!, entryPoint: entry))
     }
 
     func testSceneLoadsTrainingHome() async throws {
@@ -44,15 +63,14 @@ final class DiaryStartupTests: XCTestCase {
         }
         _ = try await web.evaluateJavaScript("location.hash = '#/category/back/\(day)'; true")
         try await waitFor("!!document.querySelector('.move-row')", in: web)
-        _ = try await web.evaluateJavaScript("document.querySelector('.move-row[href*=\u{0022}back-brace\u{0022}]').click(); true")
+        _ = try await web.evaluateJavaScript("document.querySelector('.move-row[href*=back-brace]').click(); true")
         try await waitFor("!!document.querySelector('[data-add]') && document.querySelector('.demo').naturalWidth > 0", in: web)
         _ = try await web.evaluateJavaScript("document.querySelector('[data-add]').click(); document.querySelector('[data-save]').click(); true")
         try await waitFor("!!document.querySelector('.log-row') && document.querySelector('.log-row').innerText.includes('5 / 5')", in: web)
         XCTAssertEqual((storage.dictionary(forKey: domain)?[key] as? String), "[5,5]")
         // Recreate the normal scene root to exercise the load from native storage.
-        let controllerClass = try XCTUnwrap(web.window?.rootViewController.map { type(of: $0) })
         let window = try XCTUnwrap(web.window)
-        window.rootViewController = controllerClass.init()
+        window.rootViewController = DiaryController()
         window.makeKeyAndVisible()
         let reopened = try diary()
         try await waitFor("document.querySelectorAll('.plan').length === 4", in: reopened)
