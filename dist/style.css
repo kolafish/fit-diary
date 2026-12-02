@@ -8,3 +8,5 @@
 .lilac{--tint:#eee4ef;--tone:#705778}.lilac .plan-photo img{object-position:center 24%}
 @media(min-width:901px){.plans{grid-template-columns:repeat(4,minmax(0,1fr))}.plan-caption{padding:15px 12px;gap:8px}.plan-caption .plan-icon{width:33px;height:36px}}
 @media(min-width:601px) and (max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.player video.routine-video{aspect-ratio:4/3;background:#f5f4ef}
