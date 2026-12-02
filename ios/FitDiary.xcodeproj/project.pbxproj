@@ -95,6 +95,15 @@
 			<key>productType</key>
 			<string>com.apple.product-type.application</string>
 		</dict>
+		<key>39F935019903D847D42D49D3</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXTargetDependency</string>
+			<key>target</key>
+			<string>0E8A3AD980EC179856012B7E</string>
+			<key>targetProxy</key>
+			<string>E9CA66683FF22D7B8CC65928</string>
+		</dict>
 		<key>49DAB5697B6433548A8DCB4B</key>
 		<dict>
 			<key>isa</key>
@@ -103,6 +112,17 @@
 			<string>sourcecode.swift</string>
 			<key>path</key>
 			<string>AppDelegate.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>59BD0A3FF43B32849B319E64</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>text.plist.xml</string>
+			<key>path</key>
+			<string>Info.plist</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
 		</dict>
@@ -115,11 +135,13 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>1</string>
+				<string>2</string>
 				<key>DEVELOPMENT_TEAM</key>
 				<string></string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>YES</string>
+				<key>INFOPLIST_FILE</key>
+				<string>Info.plist</string>
 				<key>INFOPLIST_KEY_CFBundleDevelopmentRegion</key>
 				<string>zh-Hans</string>
 				<key>INFOPLIST_KEY_CFBundleDisplayName</key>
@@ -160,6 +182,19 @@
 			<key>isa</key>
 			<string>XCConfigurationList</string>
 		</dict>
+		<key>6E431EB0650617AA1756B320</key>
+		<dict>
+			<key>buildActionMask</key>
+			<string>2147483647</string>
+			<key>files</key>
+			<array>
+				<string>D78AF03A9D835F901BC34BA1</string>
+			</array>
+			<key>isa</key>
+			<string>PBXSourcesBuildPhase</string>
+			<key>runOnlyForDeploymentPostprocessing</key>
+			<string>0</string>
+		</dict>
 		<key>7082CC0B6FC1282FCEABD07A</key>
 		<dict>
 			<key>buildSettings</key>
@@ -169,11 +204,13 @@
 				<key>CODE_SIGN_STYLE</key>
 				<string>Automatic</string>
 				<key>CURRENT_PROJECT_VERSION</key>
-				<string>1</string>
+				<string>2</string>
 				<key>DEVELOPMENT_TEAM</key>
 				<string></string>
 				<key>GENERATE_INFOPLIST_FILE</key>
 				<string>YES</string>
+				<key>INFOPLIST_FILE</key>
+				<string>Info.plist</string>
 				<key>INFOPLIST_KEY_CFBundleDevelopmentRegion</key>
 				<string>zh-Hans</string>
 				<key>INFOPLIST_KEY_CFBundleDisplayName</key>
@@ -231,6 +268,20 @@
 			<key>isa</key>
 			<string>PBXBuildFile</string>
 		</dict>
+		<key>88C9B326DFE4A7AE7FA486FE</key>
+		<dict>
+			<key>buildConfigurations</key>
+			<array>
+				<string>FCB48D8F88BCDB0ED9FADFD7</string>
+				<string>942EEBBACD6C88CAE7F29B29</string>
+			</array>
+			<key>defaultConfigurationIsVisible</key>
+			<string>0</string>
+			<key>defaultConfigurationName</key>
+			<string>Release</string>
+			<key>isa</key>
+			<string>XCConfigurationList</string>
+		</dict>
 		<key>89E1FD6268CC0F221A2BE178</key>
 		<dict>
 			<key>buildSettings</key>
@@ -248,6 +299,43 @@
 			<string>XCBuildConfiguration</string>
 			<key>name</key>
 			<string>Debug</string>
+		</dict>
+		<key>8A691DCB75083DF7C836D0B4</key>
+		<dict>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>lastKnownFileType</key>
+			<string>sourcecode.swift</string>
+			<key>path</key>
+			<string>../tests/DiaryStartupTests.swift</string>
+			<key>sourceTree</key>
+			<string>&lt;group&gt;</string>
+		</dict>
+		<key>942EEBBACD6C88CAE7F29B29</key>
+		<dict>
+			<key>buildSettings</key>
+			<dict>
+				<key>BUNDLE_LOADER</key>
+				<string>$(TEST_HOST)</string>
+				<key>CODE_SIGN_STYLE</key>
+				<string>Automatic</string>
+				<key>GENERATE_INFOPLIST_FILE</key>
+				<string>YES</string>
+				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
+				<string>dev.kolafish.fitdiary.tests</string>
+				<key>PRODUCT_NAME</key>
+				<string>$(TARGET_NAME)</string>
+				<key>SUPPORTED_PLATFORMS</key>
+				<string>iphoneos iphonesimulator</string>
+				<key>TARGETED_DEVICE_FAMILY</key>
+				<string>1</string>
+				<key>TEST_HOST</key>
+				<string>$(BUILT_PRODUCTS_DIR)/FitDiary.app/FitDiary</string>
+			</dict>
+			<key>isa</key>
+			<string>XCBuildConfiguration</string>
+			<key>name</key>
+			<string>Release</string>
 		</dict>
 		<key>9A3EF999F7939E9BB1C87AF8</key>
 		<dict>
@@ -276,6 +364,8 @@
 				<string>024500726B0338BC6CD058D7</string>
 				<string>0E038A42CCA30122C3324DFD</string>
 				<string>FBDC4F23F93125BBEEAE800C</string>
+				<string>59BD0A3FF43B32849B319E64</string>
+				<string>8A691DCB75083DF7C836D0B4</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -295,12 +385,27 @@
 			<key>runOnlyForDeploymentPostprocessing</key>
 			<string>0</string>
 		</dict>
+		<key>D78AF03A9D835F901BC34BA1</key>
+		<dict>
+			<key>fileRef</key>
+			<string>8A691DCB75083DF7C836D0B4</string>
+			<key>isa</key>
+			<string>PBXBuildFile</string>
+		</dict>
 		<key>DC76E9F0C0006E8F919E0C51</key>
 		<dict>
 			<key>attributes</key>
 			<dict>
 				<key>LastUpgradeCheck</key>
 				<string>1630</string>
+				<key>TargetAttributes</key>
+				<dict>
+					<key>EB441FB4F42650CB3146523A</key>
+					<dict>
+						<key>TestTargetID</key>
+						<string>0E8A3AD980EC179856012B7E</string>
+					</dict>
+				</dict>
 			</dict>
 			<key>buildConfigurationList</key>
 			<string>65F43380A7FDA05CA228D639</string>
@@ -329,6 +434,7 @@
 			<key>targets</key>
 			<array>
 				<string>0E8A3AD980EC179856012B7E</string>
+				<string>EB441FB4F42650CB3146523A</string>
 			</array>
 		</dict>
 		<key>E3F97143EC1DC6EBAE80C0F7</key>
@@ -362,6 +468,57 @@
 			<key>name</key>
 			<string>Release</string>
 		</dict>
+		<key>E9CA66683FF22D7B8CC65928</key>
+		<dict>
+			<key>containerPortal</key>
+			<string>DC76E9F0C0006E8F919E0C51</string>
+			<key>isa</key>
+			<string>PBXContainerItemProxy</string>
+			<key>proxyType</key>
+			<string>1</string>
+			<key>remoteGlobalIDString</key>
+			<string>0E8A3AD980EC179856012B7E</string>
+			<key>remoteInfo</key>
+			<string>FitDiary</string>
+		</dict>
+		<key>EB441FB4F42650CB3146523A</key>
+		<dict>
+			<key>buildConfigurationList</key>
+			<string>88C9B326DFE4A7AE7FA486FE</string>
+			<key>buildPhases</key>
+			<array>
+				<string>6E431EB0650617AA1756B320</string>
+			</array>
+			<key>buildRules</key>
+			<array/>
+			<key>dependencies</key>
+			<array>
+				<string>39F935019903D847D42D49D3</string>
+			</array>
+			<key>isa</key>
+			<string>PBXNativeTarget</string>
+			<key>name</key>
+			<string>FitDiaryTests</string>
+			<key>productName</key>
+			<string>FitDiaryTests</string>
+			<key>productReference</key>
+			<string>F219C0274590DA45E4BEF1EA</string>
+			<key>productType</key>
+			<string>com.apple.product-type.bundle.unit-test</string>
+		</dict>
+		<key>F219C0274590DA45E4BEF1EA</key>
+		<dict>
+			<key>explicitFileType</key>
+			<string>wrapper.cfbundle</string>
+			<key>includeInIndex</key>
+			<string>0</string>
+			<key>isa</key>
+			<string>PBXFileReference</string>
+			<key>path</key>
+			<string>FitDiaryTests.xctest</string>
+			<key>sourceTree</key>
+			<string>BUILT_PRODUCTS_DIR</string>
+		</dict>
 		<key>F5B252E79B5260B7FAA19738</key>
 		<dict>
 			<key>buildConfigurations</key>
@@ -381,6 +538,7 @@
 			<key>children</key>
 			<array>
 				<string>7D1043473D55BFA90E8530D3</string>
+				<string>F219C0274590DA45E4BEF1EA</string>
 			</array>
 			<key>isa</key>
 			<string>PBXGroup</string>
@@ -388,6 +546,32 @@
 			<string>Products</string>
 			<key>sourceTree</key>
 			<string>&lt;group&gt;</string>
+		</dict>
+		<key>FCB48D8F88BCDB0ED9FADFD7</key>
+		<dict>
+			<key>buildSettings</key>
+			<dict>
+				<key>BUNDLE_LOADER</key>
+				<string>$(TEST_HOST)</string>
+				<key>CODE_SIGN_STYLE</key>
+				<string>Automatic</string>
+				<key>GENERATE_INFOPLIST_FILE</key>
+				<string>YES</string>
+				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
+				<string>dev.kolafish.fitdiary.tests</string>
+				<key>PRODUCT_NAME</key>
+				<string>$(TARGET_NAME)</string>
+				<key>SUPPORTED_PLATFORMS</key>
+				<string>iphoneos iphonesimulator</string>
+				<key>TARGETED_DEVICE_FAMILY</key>
+				<string>1</string>
+				<key>TEST_HOST</key>
+				<string>$(BUILT_PRODUCTS_DIR)/FitDiary.app/FitDiary</string>
+			</dict>
+			<key>isa</key>
+			<string>XCBuildConfiguration</string>
+			<key>name</key>
+			<string>Debug</string>
 		</dict>
 		<key>FDB64B226A5744C876F3C7F2</key>
 		<dict>
