@@ -72,7 +72,7 @@ function home(){
   <section class="section"><div class="section-head"><h2>我的训练计划</h2><span class="muted">${cats.length} 个计划</span></div><div class="plans">${cats.map(c=>card(c,d)).join('')}</div></section>
   <section class="section week-panel"><div class="section-head"><h2>${icon('calendar',21)} 本周打卡</h2><a class="text-link" href="${url('calendar',d)}">查看日历</a></div><div class="week-content"><div class="week-count"><strong>${active}<small> 天</small></strong><span>本周已训练</span></div>${weekstrip(days,d)}</div></section>`;
 }
-function back(href,name){return `<a class="back" href="${href}">${icon('left',15)}${name}</a>`}
+function back(href,name){return `<a class="back" href="${href}">${icon('left',21)}${name}</a>`}
 function dose(e){
  return e.reps ? e.sets+' 组 × '+e.reps+' '+e.unit : '按实际完成量记录（'+e.unit+'）';
 }
@@ -115,9 +115,9 @@ function draftRows(e){
  return draft.map((n,i)=>`<div class="set-row"><label for="v${i}">第 ${i+1} 组</label><div class="qty"><button aria-label="减少第 ${i+1} 组数量" data-step="-1" data-i="${i}" ${Number(n)<=1?'disabled':''}>${icon('minus',16)}</button><input id="v${i}" aria-label="第 ${i+1} 组数量" type="number" min="1" max="999" step="1" inputmode="numeric" data-val="${i}" value="${n}"><button aria-label="增加第 ${i+1} 组数量" data-step="1" data-i="${i}" ${Number(n)>=999?'disabled':''}>${icon('plus',16)}</button></div><span>${e.unit}</span><button class="delete" aria-label="移除第 ${i+1} 组" data-del="${i}">${icon('trash',17)}</button></div>`).join('');
 }
 function exercise(e,d){
- return `${back(url('category',e.cat.id,d),e.cat.name)}<div class="page-head compact"><div class="eyebrow ${e.cat.theme}">${icon(e.cat.icon,17)} ${e.cat.name}${e.stage?' · '+(e.stage===2?'基础恢复':'进阶力量'):''}</div><h1>${e.name}</h1><p>${e.area} · ${e.reps?'参考 ':''}${dose(e)}${e.hold?' · 每次保持 '+e.hold+' 秒':''}</p></div>
+ return `${back(url('category',e.cat.id,d),'返回'+e.cat.name)}<div class="page-head compact">${e.stage?`<div class="eyebrow ${e.cat.theme}">${icon(e.cat.icon,17)} ${e.stage===2?'基础恢复':'进阶力量'}</div>`:''}<h1>${e.name}</h1><p>${e.area} · ${e.reps?'参考 ':''}${dose(e)}${e.hold?' · 每次保持 '+e.hold+' 秒':''}</p></div>
  ${e.stage?`<p class="hint">${icon('info',17)} ${e.stage===2?'走路、上下楼与屈伸基本无痛，并经医生或康复师同意后开始。':'仅在基础训练无痛、并经运动医学或康复师评估后进行。'}</p>`:''}
- <div class="detail-grid"><section class="panel demonstration"><div class="section-head"><h2>动作示范</h2>${e.video?`<div class="switch"><button data-media="image" class="${media==='image'?'on':''}">图解</button><button data-media="video" class="${media==='video'?'on':''}">${icon('play',13)} 视频</button></div>`:''}</div><div id="media">${mediaMarkup(e)}</div><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="hint">${icon('info',17)} ${e.note}</p>${e.source?`<a class="source-link" href="${e.source}" target="_blank" rel="noopener">查看动作来源</a>`:''}</section>
+ <div class="detail-grid"><section class="panel demonstration"><div class="section-head"><h2>动作示范</h2>${e.video?`<div class="switch"><button data-media="image" aria-pressed="${media==='image'}" class="${media==='image'?'on':''}">图解</button><button data-media="video" aria-pressed="${media==='video'}" class="${media==='video'?'on':''}">${icon('play',13)} 视频</button></div>`:''}</div><div id="media">${mediaMarkup(e)}</div><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="hint">${icon('info',17)} ${e.note}</p>${e.source?`<a class="source-link" href="${e.source}" target="_blank" rel="noopener">查看动作来源</a>`:''}</section>
  <section class="panel recorder"><div class="section-head"><h2>记录完成组数</h2>${icon('edit',20)}</div><p class="sub">${long(d)}</p><div id="rows">${draftRows(e)}</div><button class="add-set" data-add>${icon('plus',17)} 添加一组</button><button class="primary save" data-save>${icon('check',17)} 保存当日记录</button><small class="local-note">${window.lianji?'记录保存在这台 iPhone 的打卡啦 App 中。':'记录保存在当前设备的浏览器中。'}</small></section></div>`;
 }
 function render(){
@@ -160,7 +160,7 @@ document.addEventListener('click',ev=>{
  if(b.hasAttribute('data-pick'))openPicker(b.dataset.pick);
  else if(b.hasAttribute('data-close'))picker.close();
  else if(b.dataset.media==='video' && window.lianji && !byId.get(route.id).video.startsWith('assets/')){window.lianji.showVideo(byId.get(route.id).video)}
- else if(b.dataset.media){media=b.dataset.media;document.querySelector('#media').innerHTML=mediaMarkup(byId.get(route.id));document.querySelectorAll('[data-media]').forEach(x=>x.classList.toggle('on',x.dataset.media===media))}
+ else if(b.dataset.media){media=b.dataset.media;document.querySelector('#media').innerHTML=mediaMarkup(byId.get(route.id));document.querySelectorAll('[data-media]').forEach(x=>{const selected=x.dataset.media===media;x.classList.toggle('on',selected);x.setAttribute('aria-pressed',String(selected))})}
  else if(b.hasAttribute('data-add')){draft.push(Number(draft.at(-1))||parseInt(byId.get(route.id).reps)||'');updateRows()}
  else if(b.hasAttribute('data-del')){draft.splice(Number(b.dataset.del),1);updateRows()}
  else if(b.dataset.step){const i=Number(b.dataset.i);draft[i]=Math.max(1,Math.min(999,(Number(draft[i])||0)+Number(b.dataset.step)));updateRows()}

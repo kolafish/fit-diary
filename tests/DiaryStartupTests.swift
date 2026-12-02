@@ -47,6 +47,35 @@ final class DiaryStartupTests: XCTestCase {
         try await waitFor("Array.from(document.querySelectorAll('.plan img')).every(i => i.naturalWidth > 0)", in: web)
     }
 
+    func testTouchTargetsAcrossDiaryPages() async throws {
+        let web = try diary()
+        try await waitFor("!!document.querySelector('.plan')", in: web)
+        let pages = [
+            ("category/upper", ".move-row"),
+            ("exercise/seated-knee-press", ".set-row"),
+            ("calendar/2000-01-03", ".calendar-grid"),
+            ("stats/2000-01-03", ".chart"),
+            ("home", ".plan")
+        ]
+        let targetSizes = """
+            Array.from((document.querySelector('dialog[open]') || document)
+                .querySelectorAll('a[href], button, input[type=number]'))
+                .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height)
+                .every(r => r.width >= 44 && r.height >= 44)
+            """
+        for (page, selector) in pages {
+            _ = try await web.evaluateJavaScript("location.hash = '#/\(page)'; true")
+            try await waitFor("!!document.querySelector('\(selector)')", in: web)
+            let fits = try await web.evaluateJavaScript(targetSizes)
+            XCTAssertEqual(fits as? Bool, true, page)
+        }
+        _ = try await web.evaluateJavaScript("document.querySelector('[data-pick]').click(); true")
+        try await waitFor("!!document.querySelector('dialog[open]')", in: web)
+        let dialogFits = try await web.evaluateJavaScript(targetSizes)
+        XCTAssertEqual(dialogFits as? Bool, true)
+        _ = try await web.evaluateJavaScript("document.querySelector('[data-close]').click(); true")
+    }
+
     func testVideoPlansLoadOfflineDemonstrations() async throws {
         let web = try diary()
         let plans = [
