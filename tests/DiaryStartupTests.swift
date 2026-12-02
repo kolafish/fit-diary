@@ -97,7 +97,7 @@ final class DiaryStartupTests: XCTestCase {
         _ = try await web.evaluateJavaScript("document.querySelector('.move-row[href*=back-brace]').click(); true")
         try await waitFor("!!document.querySelector('[data-add]') && document.querySelector('.demo').naturalWidth > 0", in: web)
         _ = try await web.evaluateJavaScript("document.querySelector('[data-add]').click(); document.querySelector('[data-save]').click(); true")
-        try await waitFor("!!document.querySelector('.log-row') && document.querySelector('.log-row').innerText.includes('5 / 5')", in: web)
+        try await waitFor("document.querySelector('.log-row[href*=back-brace] p')?.textContent === '5 / 5 次'", in: web)
         XCTAssertEqual((storage.dictionary(forKey: domain)?[key] as? String), "[5,5]")
         // Recreate the normal scene root to exercise the load from native storage.
         let window = try XCTUnwrap(web.window)
@@ -105,8 +105,10 @@ final class DiaryStartupTests: XCTestCase {
         window.makeKeyAndVisible()
         let reopened = try diary()
         try await waitFor("document.querySelectorAll('.plan').length === 4", in: reopened)
+        let restored = try await reopened.evaluateJavaScript("window.lianji.read('\(key)')")
+        XCTAssertEqual(restored as? String, "[5,5]")
         _ = try await reopened.evaluateJavaScript("location.hash = '#/stats/\(day)'; true")
-        try await waitFor("!!document.querySelector('.log-row') && document.querySelector('.log-row').innerText.includes('5 / 5')", in: reopened)
+        try await waitFor("document.querySelector('.log-row[href*=back-brace] p')?.textContent === '5 / 5 次'", in: reopened)
         _ = try await reopened.evaluateJavaScript("location.hash = '#/home'; true")
         try await waitFor("document.querySelectorAll('.plan').length === 4", in: reopened)
     }
