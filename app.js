@@ -83,7 +83,7 @@ function category(c,d){
 }
 function daylog(d){
  const s=summary(d);
- return `<section class="section"><div class="section-head"><div><h2>${short(d)}的记录</h2><p class="sub">${s.moves} 个动作 · ${s.sets} 组${s.sets?' · 已打卡':''}</p></div>${d<=today()?`<button class="secondary" data-pick="${d}">${icon('plus',16)} 记训练</button>`:''}</div>${s.moves?`<div class="list-card">${s.items.map(({e,v})=>`<a class="log-row ${e.cat.theme}" href="${url('exercise',e.id,d)}"><span class="plan-icon">${icon(e.cat.icon)}</span><div class="grow"><h3>${e.name}</h3><p>${v.join(' / ')} ${e.unit}</p></div><b>${v.length} 组</b>${icon('right',16)}</a>`).join('')}</div>`:`<div class="empty">${icon('book',29)}<b>${d>today()?'这一天还没到':'这一天还没有训打卡啦录'}</b><span>${d>today()?'可以查看其他日期的训打卡啦录。':'保存第一组训练后，这里就会留下打卡。'}</span></div>`}</section>`;
+ return `<section class="section"><div class="section-head"><div><h2>${short(d)}的记录</h2><p class="sub">${s.moves} 个动作 · ${s.sets} 组${s.sets?' · 已打卡':''}</p></div>${d<=today()?`<button class="secondary" data-pick="${d}">${icon('plus',16)} 记训练</button>`:''}</div>${s.moves?`<div class="list-card">${s.items.map(({e,v})=>`<a class="log-row ${e.cat.theme}" href="${url('exercise',e.id,d)}"><span class="plan-icon">${icon(e.cat.icon)}</span><div class="grow"><h3>${e.name}</h3><p>${v.join(' / ')} ${e.unit}</p></div><b>${v.length} 组</b>${icon('right',16)}</a>`).join('')}</div>`:`<div class="empty">${icon('book',29)}<b>${d>today()?'这一天还没到':'这一天还没有训练记录'}</b><span>${d>today()?'可以查看其他日期的训练记录。':'保存第一组训练后，这里就会留下打卡。'}</span></div>`}</section>`;
 }
 function monthStart(d,n){const a=date(d);a.setDate(1);a.setMonth(a.getMonth()+n);return key(a)}
 function calendar(d){
@@ -165,4 +165,3 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{const t=ev.target;if(t.hasAttribute('data-val')){draft[Number(t.dataset.val)]=t.value;dirty=true;const buttons=t.parentElement.querySelectorAll('button');buttons[0].disabled=Number(t.value)<=1;buttons[1].disabled=Number(t.value)>=999}});
 picker.addEventListener('click',e=>{if(e.target===picker)picker.close()});
 render();
-
