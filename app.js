@@ -20,13 +20,13 @@ const iconPaths = {
 };
 const icon = (key,size=20)=>`<svg aria-hidden="true" class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${iconPaths[key]}</svg>`;
 const cats = [
-  {id:'upper',name:'上肢训练',desc:'坐姿哑铃 · 肩臂力量',icon:'dumbbell',theme:'rose',list:window.UPPER},
-  {id:'core',name:'腰腹臀腿训练',desc:'椅上徒手 · 核心与下肢',icon:'mat',theme:'green',list:window.CORE},
-  {id:'back',name:'腰背徒手训练',desc:'坐姿与靠墙 · 腰背控制',icon:'leaf',theme:'lilac',list:window.BACK},
+  {id:'upper',name:'上肢训练',desc:'站姿哑铃 · 肩臂与全身',hint:'站稳，给两臂和头顶留出空间。火箭推举包含负重下蹲，出现膝痛就停下。',icon:'dumbbell',theme:'rose',list:window.UPPER,archived:window.ARCHIVED_UPPER},
+  {id:'core',name:'腰腹臀腿训练',desc:'椅上徒手 · 核心与下肢',hint:'选稳固、无轮的椅子，椅前和两侧留出抬腿的空间。动作引起膝痛时停下。',icon:'mat',theme:'green',list:window.CORE,archived:window.ARCHIVED_CORE},
+  {id:'back',name:'腰背徒手训练',desc:'坐姿与靠墙 · 腰背控制',hint:'坐姿用无轮稳固的椅子，站姿背靠牢固墙面，双脚踩稳。出现疼痛就停下。',icon:'leaf',theme:'lilac',list:window.BACK},
   {id:'knee',name:'膝盖恢复',desc:'分阶段练习 · 膝关节稳定',icon:'heart',theme:'blue',list:window.KNEE}
 ];
 const catBy=id=>cats.find(c=>c.id===id);
-const byId=new Map(cats.flatMap(c=>c.list.map(e=>[e.id,{...e,cat:c}])));
+const byId=new Map(cats.flatMap(c=>c.list.concat(c.archived || []).map(e=>[e.id,{...e,cat:c}])));
 const main=document.querySelector('#main'), picker=document.querySelector('#picker');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -73,13 +73,16 @@ function home(){
   <section class="section week-panel"><div class="section-head"><h2>${icon('calendar',21)} 本周打卡</h2><a class="text-link" href="${url('calendar',d)}">查看日历</a></div><div class="week-content"><div class="week-count"><strong>${active}<small> 天</small></strong><span>本周已训练</span></div>${weekstrip(days,d)}</div></section>`;
 }
 function back(href,name){return `<a class="back" href="${href}">${icon('left',15)}${name}</a>`}
-function itemRow(e,c,d){const n=values(d,e.id).length;return `<a class="move-row" href="${url('exercise',e.id,d)}"><img src="${e.image}" alt="" loading="lazy"><div class="grow"><h3>${e.name}</h3><p>${e.area} · ${e.sets} 组 × ${e.reps} ${e.unit}</p></div><span class="row-state ${n?'recorded':''}">${n?'已记 '+n+' 组':'记录'}</span>${icon('right',15)}</a>`}
+function dose(e){
+ return e.reps ? e.sets+' 组 × '+e.reps+' '+e.unit : '按实际完成量记录（'+e.unit+'）';
+}
+function itemRow(e,c,d){const n=values(d,e.id).length;return `<a class="move-row" href="${url('exercise',e.id,d)}"><img src="${e.image}" alt="" loading="lazy"><div class="grow"><h3>${e.name}</h3><p>${e.area} · ${dose(e)}</p></div><span class="row-state ${n?'recorded':''}">${n?'已记 '+n+' 组':'记录'}</span>${icon('right',15)}</a>`}
 function category(c,d){
  const section=(title,arr)=>`<section class="section"><h2 class="list-title">${title}</h2><div class="list-card">${arr.map(e=>itemRow(e,c,d)).join('')}</div></section>`;
  return `${back(url('calendar',d),'查看当日记录')}<div class="category-banner ${c.theme}"><div><span class="plan-icon">${icon(c.icon,25)}</span><h1>${c.name}</h1><p>${c.desc} · ${c.list.length} 个动作</p></div><img src="assets/photos/${c.id}.webp" alt=""></div>
  <div class="date-line">${icon('calendar',17)} 记录日期 <b>${long(d)}</b></div>
  ${c.id==='knee'?`<aside class="note">${icon('info')}<div><b>开始前，先确认恢复阶段</b><p>如果转动膝盖时疼痛，先暂停高强度运动，预约运动医学评估。走路、上下楼和屈伸基本无痛，并获医生或康复师同意后，再开始基础动作。</p><p>基础训练无痛且再次评估通过后，再尝试进阶动作。出现原来的疼痛就停下。明显肿胀、卡锁、打软腿或无法负重时，及时就医。</p></div></aside>${section('基础恢复',c.list.filter(e=>e.stage===2))}${section('进阶力量',c.list.filter(e=>e.stage===3))}`:
- `<p class="hint">${icon('info',17)} ${c.id==='back'?'坐姿用无轮稳固的椅子，站姿背靠牢固墙面，双脚踩稳。出现疼痛就停下。':'选择稳固、无轮的椅子，双脚有支撑。动作引起膝痛时停下。'}</p>${section('选择动作',c.list)}`}`;
+ `<p class="hint">${icon('info',17)} ${c.hint}</p>${section('选择动作',c.list)}`}`;
 }
 function daylog(d){
  const s=summary(d);
@@ -100,6 +103,7 @@ function stats(d){
 }
 function mediaMarkup(e){
  if(media==='image'||!e.video)return `<img class="demo" src="${e.image}" alt="${e.name}的准备姿势与动作示意">`;
+ if(e.video.startsWith('assets/'))return `<div class="player"><video class="routine-video" controls playsinline loop preload="metadata" aria-label="${e.name}动态示范" src="${e.video}"></video></div>`;
  const v=new URL(e.video,location.href), id=v.hostname==='youtu.be'?v.pathname.slice(1):v.searchParams.get('v')||v.pathname.match(/\/(?:embed|shorts)\/([^/]+)/)?.[1];
  let embed='';
  if(id && /^[\w-]+$/.test(id))embed='https://www.youtube-nocookie.com/embed/'+id;
@@ -111,7 +115,7 @@ function draftRows(e){
  return draft.map((n,i)=>`<div class="set-row"><label for="v${i}">第 ${i+1} 组</label><div class="qty"><button aria-label="减少第 ${i+1} 组数量" data-step="-1" data-i="${i}" ${Number(n)<=1?'disabled':''}>${icon('minus',16)}</button><input id="v${i}" aria-label="第 ${i+1} 组数量" type="number" min="1" max="999" step="1" inputmode="numeric" data-val="${i}" value="${n}"><button aria-label="增加第 ${i+1} 组数量" data-step="1" data-i="${i}" ${Number(n)>=999?'disabled':''}>${icon('plus',16)}</button></div><span>${e.unit}</span><button class="delete" aria-label="移除第 ${i+1} 组" data-del="${i}">${icon('trash',17)}</button></div>`).join('');
 }
 function exercise(e,d){
- return `${back(url('category',e.cat.id,d),e.cat.name)}<div class="page-head compact"><div class="eyebrow ${e.cat.theme}">${icon(e.cat.icon,17)} ${e.cat.name}${e.stage?' · '+(e.stage===2?'基础恢复':'进阶力量'):''}</div><h1>${e.name}</h1><p>${e.area} · 参考 ${e.sets} 组 × ${e.reps} ${e.unit}${e.hold?' · 每次保持 '+e.hold+' 秒':''}</p></div>
+ return `${back(url('category',e.cat.id,d),e.cat.name)}<div class="page-head compact"><div class="eyebrow ${e.cat.theme}">${icon(e.cat.icon,17)} ${e.cat.name}${e.stage?' · '+(e.stage===2?'基础恢复':'进阶力量'):''}</div><h1>${e.name}</h1><p>${e.area} · ${e.reps?'参考 ':''}${dose(e)}${e.hold?' · 每次保持 '+e.hold+' 秒':''}</p></div>
  ${e.stage?`<p class="hint">${icon('info',17)} ${e.stage===2?'走路、上下楼与屈伸基本无痛，并经医生或康复师同意后开始。':'仅在基础训练无痛、并经运动医学或康复师评估后进行。'}</p>`:''}
  <div class="detail-grid"><section class="panel demonstration"><div class="section-head"><h2>动作示范</h2>${e.video?`<div class="switch"><button data-media="image" class="${media==='image'?'on':''}">图解</button><button data-media="video" class="${media==='video'?'on':''}">${icon('play',13)} 视频</button></div>`:''}</div><div id="media">${mediaMarkup(e)}</div><ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="hint">${icon('info',17)} ${e.note}</p>${e.source?`<a class="source-link" href="${e.source}" target="_blank" rel="noopener">查看动作来源</a>`:''}</section>
  <section class="panel recorder"><div class="section-head"><h2>记录完成组数</h2>${icon('edit',20)}</div><p class="sub">${long(d)}</p><div id="rows">${draftRows(e)}</div><button class="add-set" data-add>${icon('plus',17)} 添加一组</button><button class="primary save" data-save>${icon('check',17)} 保存当日记录</button><small class="local-note">${window.lianji?'记录保存在这台 iPhone 的打卡啦 App 中。':'记录保存在当前设备的浏览器中。'}</small></section></div>`;
@@ -123,7 +127,7 @@ function render(){
  let html;
  if(page==='category'&&catBy(arg)&&d<=today())html=category(catBy(arg),d);
  else if(page==='exercise'&&byId.has(arg)&&d<=today()){
- const e=byId.get(arg);base=raw(d,arg); draft=values(d,arg);if(!draft.length)draft=[Number.parseInt(e.reps,10)||1];html=exercise(e,d);
+ const e=byId.get(arg);base=raw(d,arg); draft=values(d,arg);if(!draft.length)draft=[Number.parseInt(e.reps,10)||''];html=exercise(e,d);
  }else if(page==='calendar')html=calendar(d);
  else if(page==='stats')html=stats(d);
  else{route.page='home';html=home()}
@@ -155,9 +159,9 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-pick'))openPicker(b.dataset.pick);
  else if(b.hasAttribute('data-close'))picker.close();
- else if(b.dataset.media==='video' && window.lianji){window.lianji.showVideo(byId.get(route.id).video)}
+ else if(b.dataset.media==='video' && window.lianji && !byId.get(route.id).video.startsWith('assets/')){window.lianji.showVideo(byId.get(route.id).video)}
  else if(b.dataset.media){media=b.dataset.media;document.querySelector('#media').innerHTML=mediaMarkup(byId.get(route.id));document.querySelectorAll('[data-media]').forEach(x=>x.classList.toggle('on',x.dataset.media===media))}
- else if(b.hasAttribute('data-add')){draft.push(Number(draft.at(-1))||parseInt(byId.get(route.id).reps)||1);updateRows()}
+ else if(b.hasAttribute('data-add')){draft.push(Number(draft.at(-1))||parseInt(byId.get(route.id).reps)||'');updateRows()}
  else if(b.hasAttribute('data-del')){draft.splice(Number(b.dataset.del),1);updateRows()}
  else if(b.dataset.step){const i=Number(b.dataset.i);draft[i]=Math.max(1,Math.min(999,(Number(draft[i])||0)+Number(b.dataset.step)));updateRows()}
  else if(b.hasAttribute('data-save'))save();

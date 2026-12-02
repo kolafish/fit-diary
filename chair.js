@@ -1,4 +1,5 @@
-window.UPPER = [
+/* Keep the original IDs and metadata for dated records and saved links. */
+window.ARCHIVED_UPPER = [
   {
     id: 'chair-curl', name: '坐姿哑铃弯举', area: '肱二头肌', sets: 1, reps: 8, unit: '次',
     steps: ['坐稳，双脚平放。双手各握一只轻哑铃，手臂垂在身体两旁，手心朝前。', '上臂贴近身侧，弯曲双肘，把哑铃带向肩前，再慢慢放下。双手一起完成一次起落，记 1 次。'],
@@ -25,7 +26,7 @@ window.UPPER = [
   }
 ];
 
-window.CORE = [
+window.ARCHIVED_CORE = [
   {
     id: 'chair-pelvis', name: '坐姿骨盆前后倾', area: '腰腹 · 骨盆控制', sets: 1, reps: 6, unit: '次',
     steps: ['坐在椅面前半部，双脚平放，双手轻搭大腿。先找到舒服的直立坐姿。', '轻轻向后滚动骨盆，让尾骨向前收、下背微圆。再向前滚回，让腰背恢复自然弧度。来回一次记 1 次。'],
@@ -58,4 +59,57 @@ window.CORE = [
     video: 'https://www.youtube.com/watch?v=M5j_CfIobHE',
     source: 'https://www.uhsussex.nhs.uk/resources/chair-exercises/'
   }
+];
+
+// Demonstration drawings follow the five named exercises in 张教练运动健身's
+// dumbbell video and the four exercises in 宁泽涛健康分享's chair video.
+function videoExercise(id, name, area, unit, steps, note) {
+  const asset = 'assets/routines/' + id;
+  return {id, name, area, unit, steps, note, image: asset + '.svg', video: asset + '.mp4'};
+}
+
+window.UPPER = [
+  videoExercise('standing-shoulder-rotation', '站姿哑铃肩外旋', '肩部', '次', [
+    '站稳，双手各握一只哑铃，掌心向上。上臂贴近身侧，屈肘约 90 度，前臂朝前。',
+    '保持肘的位置，将两前臂同时向两侧打开，再收回朝前。一次打开、收回记 1 次。'
+  ], '手腕与前臂成一直线，身体保持朝前。'),
+  videoExercise('standing-goalpost', '哑铃招财猫', '肩部', '次', [
+    '站立，将两侧上臂抬到接近肩高，屈肘约 90 度，前臂朝前。',
+    '保持上臂的位置，让前臂向上转起，哑铃来到双肘上方；再缓慢转回朝前。双臂一起往返记 1 次。'
+  ], '让双肩放松，用能控制往返的重量和幅度。'),
+  videoExercise('standing-lateral-raise', '站姿哑铃侧平举', '肩部', '次', [
+    '站稳，双手各握一只哑铃，手臂垂在大腿两侧，肘部微弯。',
+    '双臂从身体两侧展开，抬至接近肩高，再慢慢放回。双臂一起起落记 1 次。'
+  ], '躯干保持稳定，避免耸肩或甩动哑铃。'),
+  videoExercise('standing-overhead-extension', '哑铃颈后臂屈伸', '上臂后侧', '次', [
+    '站稳，双手各握一只哑铃，举到头顶上方，双手靠近。',
+    '上臂朝上，屈肘让哑铃缓缓落向头后，再伸肘举回头顶。一次屈伸记 1 次。'
+  ], '留出哑铃与头部的距离，在能控制的深度折返。'),
+  videoExercise('dumbbell-thruster', '哑铃火箭推举', '臀腿 · 肩臂', '次', [
+    '双脚分开站稳，屈肘将两只哑铃放在肩前，屈髋屈膝下蹲。',
+    '脚掌踩稳，起身站直，顺势把哑铃推过头顶。',
+    '把哑铃收回肩前，再开始下一次。一次下蹲接一次推举记 1 次。'
+  ], '这个动作包含负重下蹲，蹲到能平稳站起的深度；若引起膝痛就停下。')
+];
+
+window.CORE = [
+  videoExercise('seated-double-knee-lift', '坐姿双腿抬膝', '腰腹 · 髋部', '次', [
+    '坐稳，双手轻放腹部，双腿并拢，膝盖微屈，双脚在身前。',
+    '同时屈髋屈膝，把两膝向腹部收近，再将两脚一起缓缓送回前下方。一收一放记 1 次。'
+  ], '保持坐骨接触椅面，控制放腿的速度。'),
+  videoExercise('seated-knee-press', '坐姿提膝下压', '腹部 · 髋部', '次/侧', [
+    '坐直，双腿自然分开，双手在头顶上方靠拢。',
+    '抬起一侧膝盖，同时将双手向该侧膝盖上方下压。放下脚，双手举回头顶，再换侧。',
+    '左右分别计数。两侧各完成 5 次时，该组填 5。'
+  ], '手臂向膝盖靠近，避免用手推压膝关节。'),
+  videoExercise('seated-cross-crunch', '坐姿对角碰膝', '侧腹 · 髋部', '次/侧', [
+    '坐直，双手轻放在头两侧，双肘自然打开。',
+    '抬起右膝，转动上身，让左肘向右膝靠近。回到正中，再换右肘靠近左膝。',
+    '左右分别计数。两侧各完成 5 次时，该组填 5。'
+  ], '双手轻放，避免拉头颈。肘与膝靠近即可。'),
+  videoExercise('seated-open-tuck', '坐姿开合收腹', '腰腹 · 髋部', '次', [
+    '坐稳，双手轻放腹部，双腿并拢，屈膝抬起。',
+    '双脚并拢向前下方送出，再将双腿向两侧打开、合回。',
+    '双腿并拢后，屈膝收回腹前。一次伸腿、开合、收膝记 1 次。'
+  ], '腿打开的幅度以能坐稳为准，收腿时保持平顺。')
 ];
