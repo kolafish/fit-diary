@@ -54,10 +54,66 @@ const url=(...args)=>'#/'+args.map(encodeURIComponent).join('/');
 const tabs=[['home','训练台'],['calendar','训练日历'],['stats','训练统计']];
 const nav=()=>tabs.map(([k,n])=>`<a href="${url(k)}" ${((['category','exercise'].includes(route.page)?'home':route.page)===k)?'class="active" aria-current="page"':''}>${icon(k,19)}<span>${n}</span></a>`).join('');
 function layout(){
-  document.querySelector('#top').innerHTML=`<div class="header-inner"><a class="brand" href="#/home"><img src="assets/icon.svg" alt=""><span>打卡啦</span><small>fit diary</small></a><nav aria-label="主要导航">${nav()}</nav></div>`;
+  const backup=!window.lianji && route.page==='home'
+    ? `<button class="text-link" data-backup>${icon('book',17)}记录管理</button>` : '';
+  document.querySelector('#top').innerHTML=`<div class="header-inner"><a class="brand" href="#/home"><img src="assets/icon.svg" alt=""><span>打卡啦</span><small>fit diary</small></a><nav aria-label="主要导航">${nav()}</nav>${backup}</div>`;
   document.querySelector('#mobile-nav').innerHTML=nav();
 }
 function toast(msg){const t=document.querySelector('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400)}
+function offlineState(message){
+  const label=picker.querySelector('[data-offline]');
+  if(label)label.textContent=message;
+}
+function showBackup(){
+  const installed=navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const onPhone=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  const guide=onPhone && !installed
+    ? '<p class="hint">在 Safari 的“共享”菜单中选“添加到主屏幕”。请从主屏幕打开后再导入，两处记录各自保存。</p>' : '';
+  picker.innerHTML=`<div class="dialog-head"><h2>记录管理</h2><button class="icon-btn" data-close aria-label="关闭">${icon('close')}</button></div>
+    <div class="backup-body">
+      <p>打卡记录只保存在${installed?'这个主屏幕 App':'当前浏览器'}中。清除数据或换设备前，请先导出备份。</p>
+      ${guide}
+      <div class="backup-actions">
+        <button class="secondary" data-export>导出备份</button>
+        <button class="primary" data-import>导入备份</button>
+        <input type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="sub">选择打卡啦的 JSON 文件，只补充缺少的记录。遇到冲突将取消整次导入。</p>
+      <p role="status" class="backup-result"></p>
+      <small data-offline></small>
+    </div>`;
+  const file=picker.querySelector('input[type=file]');
+  const result=picker.querySelector('.backup-result');
+  picker.querySelector('[data-export]').onclick=()=>{
+    try{
+      const json=window.diaryBackup.exportRecords(localStorage);
+      if(!Object.keys(JSON.parse(json).records).length){result.textContent='当前没有可导出的记录。';return}
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+      link.download=`fit-diary-${today()}.json`;
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+      result.textContent='请将备份保存到自己的设备上。';
+    }catch{result.textContent='导出失败，请检查本地记录和存储权限。'}
+  };
+  picker.querySelector('[data-import]').onclick=()=>file.click();
+  file.onchange=async()=>{
+    const selected=file.files[0];
+    if(!selected)return;
+    file.value='';
+    try{
+      const json=await selected.text();
+      if(!picker.open || !file.isConnected)return;
+      const {added,skipped}=window.diaryBackup.importRecords(localStorage,json);
+      result.textContent=`已导入 ${added} 条记录，跳过 ${skipped} 条重复记录。`;
+      if(added)render();
+    }catch(error){
+      result.textContent=error instanceof DOMException?'读取或保存失败，请检查文件和可用空间。':error.message;
+    }
+  };
+  offlineState(offlineMessage);
+  picker.showModal();
+}
 function card(c,day){
  return `<a class="plan ${c.theme}" href="${url('category',c.id,day)}"><div class="plan-photo"><img src="assets/photos/${c.id}.webp" alt=""><span class="count">${icon('stack',14)} ${c.list.length} 个动作</span></div><div class="plan-caption"><span class="plan-icon">${icon(c.icon,23)}</span><div><h3>${c.name}</h3><p>${c.desc}</p></div></div></a>`;
 }
@@ -161,6 +217,7 @@ window.addEventListener('storage',e=>{if(!dirty&&(e.key===null||e.key.startsWith
 document.addEventListener('click',ev=>{
  const b=ev.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-pick'))openPicker(b.dataset.pick);
+ else if(b.hasAttribute('data-backup'))showBackup();
  else if(b.hasAttribute('data-close'))picker.close();
  else if(b.dataset.media==='video' && window.lianji && !byId.get(route.id).video.startsWith('assets/')){window.lianji.showVideo(byId.get(route.id).video)}
  else if(b.dataset.media){media=b.dataset.media;document.querySelector('#media').innerHTML=mediaMarkup(byId.get(route.id));document.querySelectorAll('[data-media]').forEach(x=>{const selected=x.dataset.media===media;x.classList.toggle('on',selected);x.setAttribute('aria-pressed',String(selected))})}
@@ -171,4 +228,17 @@ document.addEventListener('click',ev=>{
 });
 document.addEventListener('input',ev=>{const t=ev.target;if(t.hasAttribute('data-val')){draft[Number(t.dataset.val)]=t.value;dirty=true;const buttons=t.parentElement.querySelectorAll('button');buttons[0].disabled=Number(t.value)<=1;buttons[1].disabled=Number(t.value)>=999}});
 picker.addEventListener('click',e=>{if(e.target===picker)picker.close()});
+let offlineMessage='离线功能暂不可用。';
+if(!window.lianji && /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator){
+  offlineMessage='正在准备离线内容…';
+  const updateOffline=message=>{offlineMessage=message;offlineState(message)};
+  navigator.serviceWorker.register('./sw.js').then(registration=>{
+    const worker=registration.installing;
+    if(worker)worker.addEventListener('statechange',()=>{
+      if(worker.state==='redundant' && !registration.active)updateOffline('离线内容未下载完成，请联网后刷新。');
+    });
+    return navigator.serviceWorker.ready;
+  }).then(()=>updateOffline('训练计划、图解和随包视频已可离线使用。'))
+    .catch(()=>updateOffline('离线内容未下载完成，请联网后刷新。'));
+}
 render();
