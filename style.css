@@ -9,8 +9,17 @@ body{margin:0}a{color:inherit;text-decoration:none}button,input{font:inherit;col
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 .lilac{--tint:#eee4ef;--tone:#705778}.lilac .plan-photo img{object-position:center 24%}
-@media(min-width:901px){.plans{grid-template-columns:repeat(4,minmax(0,1fr))}.plan-caption{padding:15px 12px;gap:8px}.plan-caption .plan-icon{width:33px;height:36px}}
-@media(min-width:601px) and (max-width:900px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.amber{--tint:#faebd1;--tone:#895821}
+.amber .plan-photo img,.category-banner.amber img{object-position:center top}
+@media(min-width:601px){.count{top:auto;bottom:10px;right:10px}}
+@media(min-width:801px){
+  .plans{gap:12px}
+  .plan-caption{padding:15px 10px;gap:8px}
+  .plan-caption .plan-icon{width:33px;height:36px}
+  .plan-caption p{font-size:.81rem}
+}
+@media(min-width:1150px){.plans{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:601px) and (max-width:800px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .player video.routine-video{aspect-ratio:4/3;background:#f5f4ef}
 
