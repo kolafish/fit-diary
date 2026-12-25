@@ -5,6 +5,9 @@ import XCTest
 
 @MainActor
 final class DiaryStartupTests: XCTestCase {
+    private let planTitles = ["上肢训练", "腰腹臀腿训练", "腰背徒手训练", "膝盖恢复", "坐姿拉伸"]
+    private let recordsKey = "training-records-v1"
+
     private func diary() throws -> WKWebView {
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         let window = try XCTUnwrap(scenes.flatMap(\.windows).first { $0.isKeyWindow })
@@ -19,6 +22,27 @@ final class DiaryStartupTests: XCTestCase {
         }
         XCTFail("Timed out waiting for \(expression)")
         throw NSError(domain: "DiaryStartupTests", code: 1)
+    }
+
+    private func waitForHome(in web: WKWebView) async throws {
+        try await waitFor("document.querySelectorAll('.plan').length === \(planTitles.count)", in: web)
+    }
+
+    // Never overwrite an existing training day or restore an outdated copy of other days.
+    private func syntheticRecord(day: String, exercise: String) throws -> String {
+        let prefix = "lianji-v1/\(day)/"
+        let key = prefix + exercise
+        let stored = UserDefaults.standard.object(forKey: recordsKey)
+        let existing = stored as? [String: String]
+        try XCTSkipIf(stored != nil && existing == nil, "Unexpected training record format")
+        try XCTSkipIf(existing?.keys.contains { $0.hasPrefix(prefix) } == true, "Test date already has a record")
+        addTeardownBlock { [recordsKey] in
+            let storage = UserDefaults.standard
+            if var records = storage.dictionary(forKey: recordsKey), records.removeValue(forKey: key) != nil {
+                storage.set(records, forKey: recordsKey)
+            }
+        }
+        return key
     }
 
     func testEntryAcceptsBundleAliasesAndRejectsOtherPages() throws {
@@ -41,9 +65,9 @@ final class DiaryStartupTests: XCTestCase {
 
     func testSceneLoadsTrainingHome() async throws {
         let web = try diary()
-        try await waitFor("document.querySelectorAll('.plan').length === 4", in: web)
+        try await waitForHome(in: web)
         let cards = try await web.evaluateJavaScript("Array.from(document.querySelectorAll('.plan h3'), e => e.textContent)")
-        XCTAssertEqual(cards as? [String], ["上肢训练", "腰腹臀腿训练", "腰背徒手训练", "膝盖恢复"])
+        XCTAssertEqual(cards as? [String], planTitles)
         try await waitFor("Array.from(document.querySelectorAll('.plan img')).every(i => i.naturalWidth > 0)", in: web)
     }
 
@@ -53,6 +77,8 @@ final class DiaryStartupTests: XCTestCase {
         let pages = [
             ("category/upper", ".move-row"),
             ("exercise/seated-knee-press", ".set-row"),
+            ("category/stretch", ".move-row"),
+            ("exercise/seated-hand-foot-stretch", ".set-row"),
             ("calendar/2000-01-03", ".calendar-grid"),
             ("stats/2000-01-03", ".chart"),
             ("home", ".plan")
@@ -78,25 +104,29 @@ final class DiaryStartupTests: XCTestCase {
 
     func testVideoPlansLoadOfflineDemonstrations() async throws {
         let web = try diary()
-        let plans = [
-            ("upper", ["standing-shoulder-rotation", "standing-goalpost", "standing-lateral-raise",
-                       "standing-overhead-extension", "dumbbell-thruster"]),
-            ("core", ["seated-double-knee-lift", "seated-knee-press", "seated-cross-crunch", "seated-open-tuck"])
+        let plans: [(String, [(id: String, unit: String)])] = [
+            ("upper", [("standing-shoulder-rotation", "次"), ("standing-goalpost", "次"),
+                       ("standing-lateral-raise", "次"), ("standing-overhead-extension", "次"),
+                       ("dumbbell-thruster", "次")]),
+            ("core", [("seated-double-knee-lift", "次"), ("seated-knee-press", "次/侧"),
+                      ("seated-cross-crunch", "次/侧"), ("seated-open-tuck", "次")]),
+            ("stretch", [("seated-scapula-stretch", "秒/侧"), ("seated-neck-stretch", "秒"),
+                         ("seated-hand-foot-stretch", "秒/侧")])
         ]
-        try await waitFor("!!document.querySelector('.plan')", in: web)
-        for (category, ids) in plans {
+        try await waitForHome(in: web)
+        for (category, exercises) in plans {
+            let ids = exercises.map { $0.id }
             _ = try await web.evaluateJavaScript("location.hash = '#/category/\(category)/2000-01-03'; true")
             try await waitFor("!!document.querySelector('.move-row[href*=\(ids[0])]')", in: web)
             let displayed = try await web.evaluateJavaScript("Array.from(document.querySelectorAll('.move-row'), a => a.hash.split('/')[2])")
             XCTAssertEqual(displayed as? [String], ids)
-            for id in ids {
+            for (id, unit) in exercises {
                 _ = try await web.evaluateJavaScript("document.querySelector('.move-row[href*=\(id)]').click(); true")
-                try await waitFor("!!document.querySelector('.demo')?.naturalWidth", in: web)
-                let unit = ["seated-knee-press", "seated-cross-crunch"].contains(id) ? "次/侧" : "次"
+                try await waitFor("!!document.querySelector('.demo[src$=\"/\(id).svg\"]')?.naturalWidth", in: web)
                 try await waitFor("document.querySelector('.set-row > span').textContent === '\(unit)'", in: web)
                 try await waitFor("document.documentElement.scrollWidth <= innerWidth", in: web)
                 _ = try await web.evaluateJavaScript("document.querySelector('[data-media=video]').click(); true")
-                try await waitFor("document.querySelector('video')?.duration > 0", in: web)
+                try await waitFor("document.querySelector('video[src$=\"/\(id).mp4\"]')?.duration > 0", in: web)
                 _ = try await web.evaluateJavaScript("var player = document.querySelector('video'); player.muted = true; player.play().catch(() => {}); true")
                 try await waitFor("document.querySelector('video').currentTime > 0", in: web)
                 _ = try await web.evaluateJavaScript("document.querySelector('.back').click(); true")
@@ -104,41 +134,66 @@ final class DiaryStartupTests: XCTestCase {
             }
         }
         _ = try await web.evaluateJavaScript("location.hash = '#/home'; true")
-        try await waitFor("document.querySelectorAll('.plan').length === 4", in: web)
+        try await waitForHome(in: web)
     }
 
     func testSaveAndReopenTrainingDay() async throws {
         let web = try diary()
-        try await waitFor("document.querySelectorAll('.plan').length === 4", in: web)
-        // Exercise real controls in an unused synthetic date, leaving existing entries untouched.
+        try await waitForHome(in: web)
         let day = "2000-01-03"
-        let key = "lianji-v1/\(day)/back-brace"
-        let storage = UserDefaults.standard
-        let domain = "training-records-v1"
-        try XCTSkipIf(storage.dictionary(forKey: domain)?[key] != nil, "Test date already has a record")
-        defer {
-            if var records = storage.dictionary(forKey: domain), records.removeValue(forKey: key) != nil {
-                storage.set(records, forKey: domain)
-            }
-        }
+        let key = try syntheticRecord(day: day, exercise: "back-brace")
         _ = try await web.evaluateJavaScript("location.hash = '#/category/back/\(day)'; true")
         try await waitFor("!!document.querySelector('.move-row')", in: web)
         _ = try await web.evaluateJavaScript("document.querySelector('.move-row[href*=back-brace]').click(); true")
         try await waitFor("!!document.querySelector('[data-add]') && document.querySelector('.demo').naturalWidth > 0", in: web)
         _ = try await web.evaluateJavaScript("document.querySelector('[data-add]').click(); document.querySelector('[data-save]').click(); true")
         try await waitFor("document.querySelector('.log-row[href*=back-brace] p')?.textContent === '5 / 5 次'", in: web)
-        XCTAssertEqual((storage.dictionary(forKey: domain)?[key] as? String), "[5,5]")
+        XCTAssertEqual(UserDefaults.standard.dictionary(forKey: recordsKey)?[key] as? String, "[5,5]")
         // Recreate the normal scene root to exercise the load from native storage.
         let window = try XCTUnwrap(web.window)
         window.rootViewController = DiaryController()
         window.makeKeyAndVisible()
         let reopened = try diary()
-        try await waitFor("document.querySelectorAll('.plan').length === 4", in: reopened)
+        try await waitForHome(in: reopened)
         let restored = try await reopened.evaluateJavaScript("window.lianji.read('\(key)')")
         XCTAssertEqual(restored as? String, "[5,5]")
         _ = try await reopened.evaluateJavaScript("location.hash = '#/stats/\(day)'; true")
         try await waitFor("document.querySelector('.log-row[href*=back-brace] p')?.textContent === '5 / 5 次'", in: reopened)
         _ = try await reopened.evaluateJavaScript("location.hash = '#/home'; true")
-        try await waitFor("document.querySelectorAll('.plan').length === 4", in: reopened)
+        try await waitForHome(in: reopened)
+    }
+
+    func testStretchFromCalendarSavesAndRemovesSecondsPerSide() async throws {
+        let web = try diary()
+        try await waitForHome(in: web)
+        let day = "2000-01-10"
+        let exercise = "seated-scapula-stretch"
+        let key = try syntheticRecord(day: day, exercise: exercise)
+        let link = "[href=\"#/exercise/\(exercise)/\(day)\"]"
+
+        _ = try await web.evaluateJavaScript("location.hash = '#/calendar/\(day)'; true")
+        try await waitFor("!!document.querySelector('.calendar-grid')", in: web)
+        _ = try await web.evaluateJavaScript("""
+            document.querySelector('[data-pick]').click();
+            document.querySelector('dialog[open] a[href="#/category/stretch/\(day)"]').click(); true
+            """)
+        try await waitFor("!!document.querySelector('.move-row\(link)')", in: web)
+        _ = try await web.evaluateJavaScript("document.querySelector('.move-row\(link)').click(); true")
+        try await waitFor("!!document.querySelector('[data-val]')", in: web)
+        _ = try await web.evaluateJavaScript("""
+            document.querySelector('[data-val]').value = '12';
+            document.querySelector('[data-val]').dispatchEvent(new Event('input', {bubbles: true}));
+            document.querySelector('[data-save]').click(); true
+            """)
+        try await waitFor("document.querySelector('.log-row\(link) p')?.textContent === '12 秒/侧'", in: web)
+        try await waitFor("!!document.querySelector('.cal-day.chosen i')", in: web)
+        XCTAssertEqual(UserDefaults.standard.dictionary(forKey: recordsKey)?[key] as? String, "[12]")
+        _ = try await web.evaluateJavaScript("document.querySelector('.log-row\(link)').click(); true")
+        try await waitFor("document.querySelector('[data-val]')?.value === '12'", in: web)
+        _ = try await web.evaluateJavaScript("document.querySelector('[data-del]').click(); document.querySelector('[data-save]').click(); true")
+        try await waitFor("!!document.querySelector('.cal-day.chosen') && !document.querySelector('.cal-day.chosen i, .log-row')", in: web)
+        XCTAssertNil(UserDefaults.standard.dictionary(forKey: recordsKey)?[key])
+        _ = try await web.evaluateJavaScript("location.hash = '#/home'; true")
+        try await waitForHome(in: web)
     }
 }

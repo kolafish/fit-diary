@@ -12,6 +12,7 @@ const iconPaths = {
   plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',left:'<path d="m14 5-7 7 7 7"/>',right:'<path d="m10 5 7 7-7 7"/>',close:'<path d="m6 6 12 12m0-12L6 18"/>',
   stack:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-8 10 8 4 8-4m-16 5 8 4 8-4"/>',
   leaf:'<path d="M20 3c0 9-2 14-8 15-4 1-7-1-7-5 0-5 5-8 15-10ZM3 21 15 9"/>',
+  stretch:'<circle cx="12" cy="6" r="2.5"/><path d="M3 5q2 7 9 7t9-7M12 12v4m-6 5 6-5 6 5"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>',
   edit:'<path d="m4 15 11-11 5 5L9 20l-6 1 1-6Zm9-9 5 5"/>',
@@ -23,7 +24,8 @@ const cats = [
   {id:'upper',name:'上肢训练',desc:'站姿哑铃 · 肩臂与全身',hint:'站稳，给两臂和头顶留出空间。火箭推举包含负重下蹲，出现膝痛就停下。',icon:'dumbbell',theme:'rose',list:window.UPPER,archived:window.ARCHIVED_UPPER},
   {id:'core',name:'腰腹臀腿训练',desc:'椅上徒手 · 核心与下肢',hint:'选稳固、无轮的椅子，椅前和两侧留出抬腿的空间。动作引起膝痛时停下。',icon:'mat',theme:'green',list:window.CORE,archived:window.ARCHIVED_CORE},
   {id:'back',name:'腰背徒手训练',desc:'坐姿与靠墙 · 腰背控制',hint:'坐姿用无轮稳固的椅子，站姿背靠牢固墙面，双脚踩稳。出现疼痛就停下。',icon:'leaf',theme:'lilac',list:window.BACK},
-  {id:'knee',name:'膝盖恢复',desc:'分阶段练习 · 膝关节稳定',icon:'heart',theme:'blue',list:window.KNEE}
+  {id:'knee',name:'膝盖恢复',desc:'分阶段练习 · 膝关节稳定',icon:'heart',theme:'blue',list:window.KNEE},
+  {id:'stretch',name:'坐姿拉伸',desc:'放松肩颈与背部',hint:'坐在稳固、无轮的椅子上。缓慢拉伸，有轻微牵拉感即可。疼痛时停下。',icon:'stretch',theme:'amber',list:window.STRETCH}
 ];
 const catBy=id=>cats.find(c=>c.id===id);
 const byId=new Map(cats.flatMap(c=>c.list.concat(c.archived || []).map(e=>[e.id,{...e,cat:c}])));
@@ -74,6 +76,7 @@ function home(){
 }
 function back(href,name){return `<a class="back" href="${href}">${icon('left',21)}${name}</a>`}
 function dose(e){
+ if(!e.reps && e.unit.startsWith('秒'))return '保持时长（'+e.unit+'）';
  return e.reps ? e.sets+' 组 × '+e.reps+' '+e.unit : '按实际完成量记录（'+e.unit+'）';
 }
 function itemRow(e,c,d){const n=values(d,e.id).length;return `<a class="move-row" href="${url('exercise',e.id,d)}"><img src="${e.image}" alt="" loading="lazy"><div class="grow"><h3>${e.name}</h3><p>${e.area} · ${dose(e)}</p></div><span class="row-state ${n?'recorded':''}">${n?'已记 '+n+' 组':'记录'}</span>${icon('right',15)}</a>`}
